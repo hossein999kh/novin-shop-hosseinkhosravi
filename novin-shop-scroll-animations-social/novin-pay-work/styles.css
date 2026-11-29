@@ -918,3 +918,124 @@ a:focus-visible {
   outline-offset: 3px;
   border-radius: 4px;
 }
+
+
+/* Novin Shop — polished phone header and mobile-only category drawer */
+.mobile-menu-toggle { display: none; }
+@media screen and (max-width: 600px) {
+  .topbar:has(.search) {
+    height: auto !important; min-height: 0 !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, auto) 40px minmax(0, 1fr) !important;
+    grid-template-areas: "brand menu actions" "search search search" !important;
+    align-items: center !important; gap: 10px !important;
+    padding: 10px clamp(10px, 3vw, 16px) 12px !important;
+    border-bottom: 1px solid #e9eaf2 !important;
+    background: rgba(255,255,255,.96) !important;
+    box-shadow: 0 5px 18px rgba(25,35,65,.06) !important;
+    backdrop-filter: blur(16px);
+  }
+  .topbar:has(.search) > .brand { grid-area: brand; min-width: 0 !important; gap: 7px !important; font-size: clamp(14px, 4vw, 17px) !important; }
+  .topbar:has(.search) > .brand > span:last-child { min-width: 0; line-height: 1.35; }
+  .topbar:has(.search) > .brand small { font-size: 9px !important; }
+  .topbar:has(.search) .brand-mark { width: 37px !important; height: 37px !important; flex: 0 0 37px; border-radius: 12px !important; font-size: 20px !important; }
+  .mobile-menu-toggle {
+    grid-area: menu; display: grid !important; place-items: center;
+    width: 40px; height: 40px; padding: 0 !important;
+    border: 1px solid #ececf4 !important; border-radius: 13px !important;
+    color: #333b58 !important; background: #f7f7fc !important;
+    font-size: 20px !important; line-height: 1;
+    box-shadow: 0 3px 9px rgba(29,39,70,.05);
+  }
+  .topbar:has(.search) > .search {
+    grid-area: search; order: initial !important;
+    width: 100% !important; max-width: none !important; min-width: 0 !important;
+    height: 44px !important; margin: 0 !important; padding-inline: 13px !important;
+    display: flex !important; border: 1px solid #e8eaf2 !important;
+    border-radius: 14px !important; background: #f6f7fb !important;
+    box-shadow: inset 0 1px 2px rgba(30,40,70,.025);
+  }
+  .topbar:has(.search) .search span { font-size: 23px !important; flex: 0 0 auto; }
+  .topbar:has(.search) .search input { width: 100% !important; min-width: 0 !important; height: 100% !important; font-size: 12px !important; }
+  .topbar:has(.search) > .header-actions {
+    grid-area: actions; width: auto !important; min-width: 0 !important;
+    display: flex !important; flex-wrap: nowrap !important;
+    justify-content: flex-end !important; align-items: center !important;
+    gap: clamp(4px, 1.5vw, 8px) !important; margin: 0 !important;
+  }
+  .topbar:has(.search) .header-actions > .header-support-link,
+  .topbar:has(.search) .header-actions > .admin-shortcut { display: none !important; }
+  .topbar:has(.search) .header-actions > .icon-btn,
+  .topbar:has(.search) .header-actions > .cart-btn {
+    flex: 0 0 38px !important; width: 38px !important; min-width: 38px !important;
+    height: 38px !important; min-height: 38px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    position: relative; padding: 0 !important; margin: 0 !important;
+    border: 1px solid #eceef5 !important; border-radius: 12px !important;
+    background: #fff !important; color: #303954 !important;
+    font-size: 17px !important; line-height: 1 !important;
+    box-shadow: 0 3px 10px rgba(25,35,65,.045);
+  }
+  .topbar:has(.search) .header-actions > .cart-btn { background: #f2f0ff !important; color: #635bff !important; border-color: #e8e4ff !important; }
+  .topbar:has(.search) .header-actions .header-action-label,
+  .topbar:has(.search) .header-actions .hide-mobile { display: none !important; }
+  .topbar:has(.search) .header-actions #cartCount,
+  .topbar:has(.search) .header-actions .announcement-count {
+    position: absolute !important; top: -6px !important; right: -6px !important;
+    min-width: 17px !important; height: 17px !important; padding: 0 4px !important;
+    display: grid; place-items: center; border: 2px solid #fff !important;
+    border-radius: 20px !important; background: #e91e4d !important;
+    color: #fff !important; font-size: 9px !important; line-height: 1 !important;
+    margin: 0 !important;
+  }
+  .topbar:has(.search) .header-actions .announcement-count[hidden] { display: none !important; }
+  .topbar:has(.search) + #announcementPage { max-width: 100%; min-width: 0; }
+  #mobileCategoryNav { display: none !important; }
+  #mobileCategoryNav.mobile-open {
+    display: flex !important; flex-wrap: wrap !important; justify-content: center !important;
+    height: auto !important; min-height: 0 !important; max-height: min(42vh, 260px);
+    overflow-y: auto !important; overflow-x: hidden !important;
+    margin: 0 !important; padding: 10px 9px !important; gap: 7px !important;
+    background: #fff !important; border-bottom: 1px solid #eceef4 !important;
+    box-shadow: 0 8px 18px rgba(25,35,65,.07);
+  }
+  #mobileCategoryNav.mobile-open .category {
+    min-width: 0 !important; max-width: 100% !important; padding: 8px 11px !important;
+    border-radius: 10px !important; background: #f7f7fc; font-size: 11px !important;
+  }
+  #bestSellersSection, .best-sellers-section { display: none !important; }
+}
+
+/* Short-height touch screens: treat phone landscape as mobile without affecting tablets. */
+@media screen and (pointer: coarse) and (orientation: landscape) and (max-height: 540px) {
+  #bestSellersSection, .best-sellers-section { display: none !important; }
+  .topbar:has(.search) {
+    display: grid !important; grid-template-columns: minmax(0, auto) 40px minmax(0, 1fr) !important;
+    grid-template-areas: "brand menu actions" "search search search" !important;
+    height: auto !important; min-height: 0 !important; padding: 7px 12px !important; gap: 7px !important;
+  }
+  .mobile-menu-toggle { display: grid !important; }
+  #mobileCategoryNav { display: none !important; }
+  #mobileCategoryNav.mobile-open { display: flex !important; flex-wrap: wrap !important; height: auto !important; max-height: 38vh; overflow: auto !important; }
+}
+
+
+/* Mobile cart typography fix: keep cart text compact on phone screens. */
+@media (max-width: 600px) {
+  #cartDrawer { font-size: 12px !important; }
+  #cartDrawer .drawer-head h2 { font-size: 17px !important; }
+  #cartItems .cart-compare-toolbar b { font-size: 11px !important; }
+  #cartItems .cart-compare-toolbar small { font-size: 9px !important; }
+  #cartItems .cart-item-main > b { font-size: 11px !important; line-height: 1.65 !important; }
+  #cartItems .cart-item-main > small { font-size: 9px !important; line-height: 1.55 !important; }
+  #cartItems .cart-item-actions { font-size: 10px !important; }
+  #cartItems .cart-item-actions .outline.small { font-size: 9px !important; }
+  #cartItems .remove-item { font-size: 10px !important; }
+  #cartDrawer .cart-bottom { font-size: 11px !important; }
+  #cartDrawer .coupon-row input, #cartDrawer .coupon-row button { font-size: 11px !important; }
+  #cartDrawer .total-row { font-size: 10px !important; }
+  #cartDrawer .total-row b { font-size: 11px !important; }
+  #cartDrawer .grand-total b { font-size: 15px !important; }
+  #cartDrawer #checkoutBtn { font-size: 12px !important; }
+  #cartDrawer .cart-bottom > small { font-size: 9px !important; }
+}

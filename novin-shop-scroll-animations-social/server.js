@@ -13,7 +13,36 @@ const apiKey = process.env.OPENAI_API_KEY;
 const client = apiKey ? new OpenAI({ apiKey }) : null;
 app.disable('x-powered-by');
 app.use(express.json({ limit: '7mb' }));
+
 app.use(express.static(__dirname));
+// Country lookup is best-effort; the client only receives the country code.
+if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
+const visitorCountryCache = new Map();
+app.get('/api/visitor-country', async (req, res) => {
+  const ip = String(req.ip || '').replace(/^::ffff:/, '');
+  if (!ip || ip === 'unknown') return res.json({ countryCode: null });
+  const cached = visitorCountryCache.get(ip);
+  if (cached && cached.expiresAt > Date.now()) return res.json({ countryCode: cached.countryCode });
+  try {
+    const response = await fetch(`https://ipwho.is/${encodeURIComponent(ip)}?fields=success,country_code`, {
+      signal: AbortSignal.timeout(4500),
+      headers: { 'Accept': 'application/json' }
+    });
+    if (!response.ok) return res.json({ countryCode: null });
+    const data = await response.json();
+    const countryCode = data?.success && typeof data.country_code === 'string'
+      ? data.country_code.toUpperCase() : null;
+    visitorCountryCache.set(ip, { countryCode, expiresAt: Date.now() + 30 * 60 * 1000 });
+    if (visitorCountryCache.size > 2000) {
+      for (const [key, value] of visitorCountryCache) if (value.expiresAt <= Date.now()) visitorCountryCache.delete(key);
+    }
+    res.json({ countryCode });
+  } catch {
+    res.json({ countryCode: null });
+  }
+});
+
+
 
 // Shared announcements: intentionally no token/password gate, as requested.
 const announcementStorePath = path.join(__dirname, 'data', 'announcements.json');

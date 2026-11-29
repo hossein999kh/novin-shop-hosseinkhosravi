@@ -1,0 +1,217 @@
+/* Novin Shop — final responsive header + page-width containment layer.
+   Keep existing components and interactions; contain only page-level overflow. */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body {
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+body { margin-inline: 0; }
+
+:where(main, header, footer, section, article, aside, nav, form, fieldset, figure,
+       .container, .content, .page, .page-content, .section, .panel, .panel-body,
+       .admin-layout, .admin-main, .admin-content, .admin-header, .profile-content,
+       .customer-profile-layout, .customer-profile-main, .customer-profile-sidebar,
+       .detail-page, .detail-content, .modal, .modal-content, .modal-body,
+       .checkout, .checkout-content, .announcement-page-shell,
+       .announcement-page-content, .gem-admin-wrap, .gem-admin-section) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+:where(img, video, canvas, iframe, svg) { max-inline-size: 100%; }
+img, video { block-size: auto; }
+:where(input, select, textarea, button) { max-inline-size: 100%; min-inline-size: 0; }
+:where(h1,h2,h3,h4,h5,h6,p,a,button,label,small,strong,span,td,th,li,dd,dt,code,pre) {
+  overflow-wrap: anywhere;
+}
+:where(pre, code) { white-space: pre-wrap; }
+:where(.product-grid,.best-sellers-grid,.products-grid,.category-grid,.features-grid,
+       .footer-main,.admin-dashboard-grid,.stats-grid,.admin-columns,.product-admin-grid,
+       .form-grid,.dashboard-grid,.feature-grid,.guide-grid,.detail-layout) > * {
+  min-inline-size: 0;
+}
+:where(.product-card,.product-info,.product-bottom,.cart-item,.cart-item-main,
+       .cart-item-actions,.section-head > *, .newsletter > *, .footer-links,
+       .footer-about,.footer-news,.panel-head > *, .admin-header > *,
+       .detail-layout > *) { min-inline-size: 0; }
+
+/* Wide data stays scrollable inside its own table wrapper, never on the page. */
+:where(.table-wrap,.table-responsive,.data-table-wrap,.orders-table-wrap,
+       .customers-table-wrap,.table-scroll) {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+:where(.table-wrap,.table-responsive,.data-table-wrap,.orders-table-wrap,
+       .customers-table-wrap,.table-scroll) table {
+  inline-size: max-content;
+  min-inline-size: 100%;
+  max-inline-size: none;
+}
+:where(.modal,.modal-content,.dialog,.popup,.product-image-zoom,
+       .product-details-modal,.auth-modal) { max-inline-size: calc(100vw - 20px); }
+:where(.drawer,.cart-drawer,.side-drawer) { max-inline-size: min(100vw, 480px); }
+
+/* Tablet: brand, flexible search, and every primary action stay on one line. */
+@media (max-width: 900px) {
+  .topbar:has(> .search) {
+    display: grid !important;
+    grid-template-columns: minmax(0, auto) 34px minmax(90px, 1fr) minmax(0, auto) !important;
+    grid-template-areas: "brand menu search actions" !important;
+    align-items: center !important;
+    gap: clamp(6px, 1.4vw, 12px) !important;
+    inline-size: 100% !important;
+    min-inline-size: 0 !important;
+    block-size: auto !important;
+    min-block-size: 0 !important;
+    padding: 9px clamp(8px, 2vw, 16px) !important;
+  }
+  .topbar:has(> .search) > .brand { grid-area: brand; min-inline-size: 0 !important; white-space: nowrap; gap: 6px !important; }
+  .topbar:has(> .search) > .mobile-menu-toggle {
+    grid-area: menu; display: grid !important; place-items: center;
+    inline-size: 34px !important; min-inline-size: 34px !important;
+    block-size: 36px !important; min-block-size: 36px !important;
+    padding: 0 !important; margin: 0 !important;
+  }
+  .topbar:has(> .search) > .search {
+    grid-area: search; order: initial !important;
+    inline-size: 100% !important; min-inline-size: 0 !important; max-inline-size: none !important;
+    margin: 0 !important;
+  }
+  .topbar:has(> .search) > .header-actions {
+    grid-area: actions; display: flex !important; flex: 0 0 auto !important;
+    inline-size: auto !important; min-inline-size: 0 !important; max-inline-size: 100% !important;
+    flex-wrap: nowrap !important; justify-content: flex-end !important;
+    align-items: center !important; gap: clamp(3px, .7vw, 7px) !important; margin: 0 !important;
+  }
+  .topbar:has(> .search) .header-actions > .admin-shortcut { display: none !important; }
+  .topbar:has(> .search) .header-actions > .header-support-link,
+  .topbar:has(> .search) .header-actions > .announcement-top-tab,
+  .topbar:has(> .search) .header-actions > .cart-btn,
+  .topbar:has(> .search) .header-actions > #accountOpen {
+    display: inline-flex !important; flex: 0 0 36px !important;
+    inline-size: 36px !important; min-inline-size: 36px !important;
+    block-size: 36px !important; min-block-size: 36px !important;
+    align-items: center !important; justify-content: center !important;
+    position: relative; padding: 0 !important; margin: 0 !important;
+    white-space: nowrap !important; font-size: 16px !important;
+  }
+  .topbar:has(> .search) .header-actions .header-action-label,
+  .topbar:has(> .search) .header-actions .hide-mobile { display: none !important; }
+  .topbar:has(> .search) .header-actions #cartCount,
+  .topbar:has(> .search) .header-actions .announcement-count {
+    position: absolute !important; inset-block-start: -5px !important; inset-inline-end: -5px !important;
+    min-inline-size: 16px !important; block-size: 16px !important; padding: 0 3px !important;
+    display: grid; place-items: center; border: 2px solid #fff !important;
+    border-radius: 20px !important; background: #e91e4d !important;
+    color: #fff !important; font-size: 9px !important; line-height: 1 !important; margin: 0 !important;
+  }
+  .topbar:has(> .search) .header-actions .announcement-count[hidden] { display: none !important; }
+  .topbar:has(> .search) .search input { inline-size: 100% !important; min-inline-size: 0 !important; }
+
+  .hero, .trust-row, .section-head, .active-filter, .product-grid, .newsletter,
+  .announcement-page-shell, .announcement-page-top { min-inline-size: 0; max-inline-size: 100%; }
+  .hero-art { min-inline-size: 0; max-inline-size: 100%; overflow: hidden; }
+  .admin-layout { min-inline-size: 0; max-inline-size: 100%; }
+  .admin-main { min-inline-size: 0; max-inline-size: 100%; }
+  .admin-content, #adminContent { min-inline-size: 0; max-inline-size: 100%; }
+}
+
+/* Phones: brand + menu + all four primary icons share row one; search is row two. */
+@media (max-width: 600px) {
+  .topbar:has(> .search) {
+    grid-template-columns: minmax(0, auto) 34px minmax(0, auto) !important;
+    grid-template-areas: "brand menu actions" "search search search" !important;
+    justify-content: space-between !important;
+    column-gap: 6px !important; row-gap: 9px !important;
+    padding: 9px clamp(7px, 2.4vw, 12px) 11px !important;
+  }
+  .topbar:has(> .search) > .brand { font-size: clamp(13px, 3.8vw, 16px) !important; gap: 5px !important; }
+  .topbar:has(> .search) > .brand .brand-mark {
+    inline-size: 32px !important; block-size: 32px !important; flex: 0 0 32px !important;
+    border-radius: 10px !important; font-size: 18px !important;
+  }
+  .topbar:has(> .search) > .brand > span:last-child { min-inline-size: 0; line-height: 1.25; }
+  .topbar:has(> .search) > .brand small { display: block; font-size: 8px !important; }
+  .topbar:has(> .search) > .mobile-menu-toggle {
+    grid-area: menu; display: grid !important; place-items: center;
+    inline-size: 34px !important; min-inline-size: 34px !important;
+    block-size: 34px !important; min-block-size: 34px !important;
+    padding: 0 !important; margin: 0 !important; font-size: 18px !important;
+  }
+  .topbar:has(> .search) > .search {
+    grid-area: search; inline-size: 100% !important; block-size: 42px !important;
+    min-inline-size: 0 !important; margin: 0 !important; padding-inline: 11px !important;
+  }
+  .topbar:has(> .search) .search input { font-size: 12px !important; }
+  .topbar:has(> .search) .header-actions > .header-support-link,
+  .topbar:has(> .search) .header-actions > .announcement-top-tab,
+  .topbar:has(> .search) .header-actions > .cart-btn,
+  .topbar:has(> .search) .header-actions > #accountOpen {
+    flex-basis: 33px !important; inline-size: 33px !important; min-inline-size: 33px !important;
+    block-size: 33px !important; min-block-size: 33px !important; border-radius: 10px !important;
+    font-size: 15px !important;
+  }
+  #mobileCategoryNav { display: none !important; }
+  #mobileCategoryNav.mobile-open {
+    display: flex !important; flex-wrap: wrap !important; justify-content: center !important;
+    inline-size: 100% !important; max-inline-size: 100% !important;
+    block-size: auto !important; max-block-size: min(42vh, 260px);
+    overflow-y: auto !important; overflow-x: hidden !important;
+    margin: 0 !important; padding: 9px !important; gap: 7px !important;
+  }
+  #mobileCategoryNav.mobile-open .category { min-inline-size: 0 !important; max-inline-size: 100% !important; }
+  .product-grid, .best-sellers-grid, .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .detail-layout { display: flex; flex-direction: column; min-inline-size: 0; }
+  .detail-gallery, .detail-main-info, .detail-purchase { inline-size: 100%; max-inline-size: 100%; min-inline-size: 0; }
+  .customer-profile-layout { display: flex; flex-direction: column; inline-size: 100%; max-inline-size: 100%; }
+  .customer-profile-sidebar, .customer-profile-main { inline-size: 100%; max-inline-size: 100%; min-inline-size: 0; }
+  .modal-backdrop { max-inline-size: 100vw; }
+  .modal { inline-size: 100% !important; max-inline-size: 100% !important; }
+  .chat-widget { inline-size: min(420px, calc(100vw - 20px)) !important; max-inline-size: calc(100vw - 20px) !important; }
+  .drawer { inline-size: min(420px, 100vw) !important; max-inline-size: 100vw !important; }
+}
+
+@media (max-width: 380px) {
+  .topbar:has(> .search) { column-gap: 4px !important; padding-inline: 6px !important; }
+  .topbar:has(> .search) > .brand { font-size: 13px !important; gap: 4px !important; }
+  .topbar:has(> .search) > .brand .brand-mark { inline-size: 29px !important; block-size: 29px !important; flex-basis: 29px !important; font-size: 16px !important; }
+  .topbar:has(> .search) > .brand small { font-size: 7px !important; }
+  .topbar:has(> .search) > .mobile-menu-toggle { inline-size: 32px !important; min-inline-size: 32px !important; block-size: 32px !important; min-block-size: 32px !important; }
+  .topbar:has(> .search) .header-actions { gap: 3px !important; }
+  .topbar:has(> .search) .header-actions > .header-support-link,
+  .topbar:has(> .search) .header-actions > .announcement-top-tab,
+  .topbar:has(> .search) .header-actions > .cart-btn,
+  .topbar:has(> .search) .header-actions > #accountOpen {
+    flex-basis: 30px !important; inline-size: 30px !important; min-inline-size: 30px !important;
+    block-size: 30px !important; min-block-size: 30px !important; font-size: 14px !important;
+  }
+  .product-grid, .best-sellers-grid, .products-grid { gap: 7px; }
+}
+
+/* Short landscape phones/tablets retain the compact one-line action group. */
+@media (max-height: 540px) and (orientation: landscape) and (max-width: 950px) {
+  .topbar:has(> .search) { grid-template-columns: minmax(0,auto) minmax(100px,1fr) minmax(0,auto) !important; grid-template-areas: "brand search actions" !important; }
+  .topbar:has(> .search) > .mobile-menu-toggle { display: none !important; }
+  .topbar:has(> .search) > .search { block-size: 38px !important; }
+}
+
+/* Final viewport guard only; the rules above constrain the actual offending boxes. */
+@supports (overflow: clip) {
+  @media (max-width: 900px) {
+    html, body { overflow-x: clip; }
+  }
+}
+
+/* Final request: Best Sellers is desktop/laptop-only (phones and tablets hidden). */
+@media screen and (max-width: 1024px) {
+  #bestSellersSection,
+  .best-sellers-section {
+    display: none !important;
+  }
+}

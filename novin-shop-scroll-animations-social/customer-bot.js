@@ -17,12 +17,20 @@ const enabled=()=>localStorage.getItem(EN)==='1';
 function products(site){
  if(site==='gem'){const ps=J('novin_gem_products',[]).filter(p=>p&&p.published!==false);if(ps.length)return ps.map(p=>({id:p.id||p.productId||p.name,name:p.name||'بسته جم',price:Number(p.price)||0}));return [{id:'sim-gem-100',name:'بسته ۱۰۰ جم',price:150000},{id:'sim-gem-500',name:'بسته ۵۰۰ جم',price:690000}];}
  const st=J('novin_state_v2',{}),ps=(Array.isArray(st.products)?st.products:[]).filter(p=>p&&p.published!==false&&Number(p.stock)!==0);
- if(ps.length)return ps.map(p=>({id:p.id||p.productId||p.name,name:p.name||'محصول',category:p.category||'لوازم جانبی',price:Number(p.price)||0,image:typeof p.image==='string'?p.image:'',images:[...new Set([...(Array.isArray(p.images)?p.images:[]),...(typeof p.image==='string'&&p.image?[p.image]:[])].filter(x=>typeof x==='string'&&/^https?:\/\//i.test(x)))],insuranceEnabled:!!p.insuranceEnabled,insurancePrice:Number(p.insurancePrice)||0,insuranceDescription:p.insuranceDescription||'',insuranceOptions:Array.isArray(p.insuranceOptions)?p.insuranceOptions:[],variants:Array.isArray(p.variants)?p.variants:[]}));
+ const sale=st.flash_sale&&typeof st.flash_sale==='object'?st.flash_sale:{},now=Date.now();
+ const starts=sale.startsAt?new Date(sale.startsAt).getTime():0,ends=sale.endsAt?new Date(sale.endsAt).getTime():0;
+ const saleIsActive=sale.active!==false&&(!starts||now>=starts)&&(!ends||now<ends);
+ const discounted=ps.filter(p=>Number(p.stock)>0&&Number(p.price)>0&&Number(p.oldPrice)>Number(p.price));
+ const configuredIds=Array.isArray(sale.productIds)?sale.productIds.map(String):[];
+ const featuredIds=new Set((configuredIds.length?configuredIds:discounted.map(p=>String(p.id))).slice(0,20));
+ if(ps.length)return ps.map(p=>({id:p.id||p.productId||p.name,name:p.name||'محصول',category:p.category||'لوازم جانبی',price:Number(p.price)||0,oldPrice:Number(p.oldPrice)||0,stock:Number(p.stock)||0,flashSaleFeatured:!!(saleIsActive&&Number(p.stock)>0&&Number(p.oldPrice)>Number(p.price)&&featuredIds.has(String(p.id))),image:typeof p.image==='string'?p.image:'',images:[...new Set([...(Array.isArray(p.images)?p.images:[]),...(typeof p.image==='string'&&p.image?[p.image]:[])].filter(x=>typeof x==='string'&&/^https?:\/\//i.test(x)))],insuranceEnabled:!!p.insuranceEnabled,insurancePrice:Number(p.insurancePrice)||0,insuranceDescription:p.insuranceDescription||'',insuranceOptions:Array.isArray(p.insuranceOptions)?p.insuranceOptions:[],variants:Array.isArray(p.variants)?p.variants:[]}));
  return [{id:'sim-main-sample',name:'محصول نمونه',price:1000000}];
 }
 function journey(site,cycleId,t0){
  const catalog=products(site);
- const picked=[...catalog].sort(()=>Math.random()-.5).slice(0,Math.min(catalog.length, catalog.length>1 ? 2+Math.floor(Math.random()*Math.min(3,catalog.length-1)) : 1));
+ const featured=catalog.filter(x=>x.flashSaleFeatured);
+ const browsingPool=featured.length&&Math.random()<.5?featured:catalog;
+ const picked=[...browsingPool].sort(()=>Math.random()-.5).slice(0,Math.min(browsingPool.length, browsingPool.length>1 ? 2+Math.floor(Math.random()*Math.min(3,browsingPool.length-1)) : 1));
  const chosen=picked.length?picked:[rnd(catalog)];
  const p=chosen[0],category=p.category||'لوازم جانبی',items=chosen.map(x=>{const opts=(x.insuranceOptions||[]);const selected=opts.length&&Math.random()<.55?rnd(opts):null;const variants=Array.isArray(x.variants)?x.variants:[];const variant=variants.length?rnd(variants):null;return {...x,...(variant?{price:Number(variant.price)||Number(x.price)||0,ram:variant.ram,storage:variant.storage,color:variant.color,variantLabel:`رم ${variant.ram} گیگابایت · حافظه ${variant.storage} گیگابایت · ${variant.color}`} :{}),qty:1,quantity:1,...(selected?{insuranceCompanyId:selected.companyId,insuranceCompanyName:selected.companyName||'شرکت بیمه',insurancePrice:Number(selected.price)||0,insuranceDescription:selected.description||'',insurance:true}:{})}}),store=SHOP[site],amount=items.reduce((sum,x)=>sum+(Number(x.price)||0)+(Number(x.insurancePrice)||0),0);
  const name=rnd(NAMES)+' '+rnd(LAST)+' '+(100+Math.floor(Math.random()*900));
@@ -55,6 +63,7 @@ function journey(site,cycleId,t0){
   ['بررسی وضعیت سفارش','پیگیری سفارش و وضعیت تحویل بررسی شد.'],
   ['خروج آزمایشی',`مشتری ساختگی از ${store} خارج شد.`]
  ];
+ if(p.flashSaleFeatured)steps.splice(2,0,['مشاهده شگفت‌انگیزهای نوین‌شاپ',`پیشنهاد ویژه «${p.name}» با قیمت تخفیف‌خورده ${p.price} بررسی شد.`]);
  const avatars=['👩🏻','👨🏻','🧑🏻','👩🏼','👨🏼','🧑🏼','👩🏽','👨🏽'];
  const reviewTexts=['کیفیت محصول خوب بود و تجربه خرید راحتی داشتم.','بسته‌بندی و توضیحات محصول مناسب بود.','قیمت نسبت به امکانات قابل قبول است.','سفارش به‌راحتی ثبت شد؛ ممنون از فروشگاه.','محصول مطابق توضیحات صفحه بود.','پشتیبانی پاسخ‌گو بود و راهنمایی خوبی ارائه کرد.','خرید ساده بود و مراحل سفارش واضح بودند.','از تجربه خرید راضی هستم؛ پیشنهاد می‌کنم.'];
  const supportTexts=[`سلام، درباره وضعیت سفارش ${jid} راهنمایی می‌خواهم.`,`وقت بخیر، لطفاً جزئیات محصول «${p.name}» را توضیح دهید.`,`سلام، می‌خواهم از وضعیت کیف پول آزمایشی خود مطلع شوم.`,`سلام، درباره کد تخفیف و شرایط استفاده سؤال دارم.`,`درود، لطفاً درباره بیمه آزمایشی این سفارش راهنمایی کنید.`,`سلام، رسید دمو ثبت شده؛ لطفاً سفارش را بررسی کنید.`];
